@@ -1,0 +1,39 @@
+from transformers import pipeline
+from newspaper import Article
+
+# Load AI summarization model
+summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
+
+def get_article_text(url):
+    article = Article(url)
+    article.download()
+    article.parse()
+    return article.text
+
+def summarize_text(text):
+    max_chunk = 1024
+    
+    if len(text) > max_chunk:
+        text = text[:max_chunk]
+
+    summary = summarizer(
+        text,
+        max_length=200,
+        min_length=50,
+        do_sample=False
+    )
+    
+    return summary[0]['summary_text']
+
+
+if __name__ == "__main__":
+    url = input("Paste article URL:\n")
+    
+    print("\nFetching article...")
+    text = get_article_text(url)
+    
+    print("\nSummarizing...")
+    summary = summarize_text(text)
+    
+    print("\n🔹 SUMMARY:\n")
+    print(summary)
